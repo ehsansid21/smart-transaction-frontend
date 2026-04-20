@@ -1,0 +1,71 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title">Send Money</h1>
+    <p class="page-subtitle">Transfer funds to another TransactX user</p>
+  </div>
+
+  <div class="transfer-card card animate-fade-in-up">
+    <div class="transfer-illustration">💸</div>
+
+    <form (ngSubmit)="transfer()" class="transfer-form">
+      <div class="form-group">
+        <label class="form-label" for="transfer-email">Recipient Email</label>
+        <input
+          id="transfer-email"
+          type="email"
+          class="form-input"
+          [(ngModel)]="receiverEmail"
+          name="receiverEmail"
+          placeholder="recipient@example.com"
+          [class.error]="error">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="transfer-amount">Amount</label>
+        <div class="amount-input-wrapper" style="display: flex; gap: 0.5rem; align-items: center; background: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.25rem;">
+          <select 
+            class="form-control" 
+            [(ngModel)]="selectedCurrency" 
+            name="currency" 
+            style="width: 80px; border: none; background: transparent; padding: 0.5rem; color: var(--text-primary); font-weight: 600; cursor: pointer;">
+            <option *ngFor="let curr of currencies" [value]="curr" style="color: #1e293b; font-weight: 500;">{{ curr }}</option>
+          </select>
+          <input
+            id="transfer-amount"
+            type="number"
+            class="form-input amount-input"
+            [(ngModel)]="amount"
+            name="amount"
+            placeholder="0.00"
+            min="1"
+            step="0.01"
+            style="border: none; flex: 1; padding: 0.5rem; background: transparent;"
+            [class.error]="error">
+        </div>
+        <small *ngIf="equivalentINR" style="color: var(--text-secondary); margin-top: 0.5rem; display: block;">
+          ≈ {{ equivalentINR | currency:'INR' }}
+        </small>
+      </div>
+
+      <div class="error-message" *ngIf="error">
+        <span>⚠️</span>
+        {{ error }}
+      </div>
+
+      <div class="success-message" *ngIf="success">
+        <span>✅</span>
+        {{ success }}
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-success btn-block btn-lg"
+        [disabled]="loading"
+        id="transfer-submit-btn">
+        <span class="spinner" *ngIf="loading"></span>
+        <span *ngIf="!loading">Send Money</span>
+        <span *ngIf="loading">Processing...</span>
+      </button>
+    </form>
+  </div>
+</div>

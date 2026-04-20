@@ -1,0 +1,160 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title">🛡️ Admin Panel</h1>
+    <p class="page-subtitle">Manage users and monitor all transactions</p>
+  </div>
+
+  <!-- Admin Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="background: var(--color-primary-glow);">👥</div>
+      <div class="stat-value" style="color: var(--color-primary-light);">{{ users.length }}</div>
+      <div class="stat-label">Total Users</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background: var(--color-success-bg);">💰</div>
+      <div class="stat-value" style="color: var(--color-success-light);">₹{{ totalBalance | number:'1.2-2' }}</div>
+      <div class="stat-label">Total Balance (System)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background: var(--color-warning-bg);">📊</div>
+      <div class="stat-value" style="color: var(--color-warning);">{{ transactions.length }}</div>
+      <div class="stat-label">Total Transactions</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="admin-tabs">
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'users'"
+      (click)="activeTab = 'users'"
+      id="tab-users">
+      👥 Users
+    </button>
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'transactions'"
+      (click)="activeTab = 'transactions'"
+      id="tab-transactions">
+      📜 Transactions
+    </button>
+  </div>
+
+  <!-- Users Tab -->
+  <div *ngIf="activeTab === 'users'" class="tab-content animate-fade-in">
+    <div *ngIf="loadingUsers" class="loading-container">
+      <div class="spinner spinner-lg spinner-primary"></div>
+    </div>
+
+    <div class="table-container card" *ngIf="!loadingUsers && users.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Balance</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td>{{ user.id }}</td>
+            <td class="td-name">{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+              <span
+                class="badge"
+                [class.badge-primary]="user.role === 'ADMIN'"
+                [class.badge-success]="user.role === 'USER'">
+                {{ user.role }}
+              </span>
+            </td>
+            <td>
+              <span
+                class="badge"
+                [class.badge-success]="user.active"
+                [class.badge-danger]="!user.active">
+                {{ user.active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td class="td-balance">
+              <span *ngIf="user.role !== 'ADMIN'">₹{{ user.balance | number:'1.2-2' }}</span>
+              <span *ngIf="user.role === 'ADMIN'" style="color: var(--text-muted); font-style: italic;">null</span>
+            </td>
+            <td>
+              <button
+                *ngIf="user.active"
+                class="btn btn-danger btn-sm"
+                (click)="deleteUser(user)"
+                [disabled]="user.role === 'ADMIN'"
+                [id]="'delete-user-' + user.id">
+                Deactivate
+              </button>
+              <button
+                *ngIf="!user.active"
+                class="btn btn-success btn-sm"
+                (click)="activateUser(user)"
+                [disabled]="user.role === 'ADMIN'"
+                [id]="'activate-user-' + user.id">
+                Activate
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!loadingUsers && users.length === 0" class="empty-state">
+      <div class="empty-state-icon">👥</div>
+      <p>No users found</p>
+    </div>
+  </div>
+
+  <!-- Transactions Tab -->
+  <div *ngIf="activeTab === 'transactions'" class="tab-content animate-fade-in">
+    <div *ngIf="loadingTxns" class="loading-container">
+      <div class="spinner spinner-lg spinner-primary"></div>
+    </div>
+
+    <div class="table-container card" *ngIf="!loadingTxns && transactions.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Sender</th>
+            <th>Receiver</th>
+            <th>Amount</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let txn of transactions">
+            <td>{{ txn.id }}</td>
+            <td class="td-name">{{ txn.senderName }}</td>
+            <td class="td-name">{{ txn.receiverName }}</td>
+            <td>
+              <span class="amount-cell">₹{{ txn.amount | number:'1.2-2' }}</span>
+            </td>
+            <td class="td-date">{{ formatDate(txn.timestamp) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <!-- Pagination Controls -->
+      <div class="pagination-controls" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-top: 1px solid var(--border-color);">
+        <button class="btn btn-secondary btn-sm" [disabled]="txnPage === 0" (click)="prevTxnPage()">◀ Previous</button>
+        <span class="page-info">Page {{ txnPage + 1 }} of {{ txnTotalPages === 0 ? 1 : txnTotalPages }}</span>
+        <button class="btn btn-secondary btn-sm" [disabled]="txnPage >= txnTotalPages - 1" (click)="nextTxnPage()">Next ▶</button>
+      </div>
+    </div>
+
+    <div *ngIf="!loadingTxns && transactions.length === 0" class="empty-state">
+      <div class="empty-state-icon">📜</div>
+      <p>No transactions found</p>
+    </div>
+  </div>
+</div>

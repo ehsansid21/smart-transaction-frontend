@@ -1,0 +1,83 @@
+<!-- Sidebar -->
+<aside class="sidebar" [class.collapsed]="!sidebarOpen" [class.mobile-open]="mobileSidebarOpen">
+  <div class="sidebar-header">
+    <div class="logo" *ngIf="sidebarOpen">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">TransactX</span>
+    </div>
+    <button class="sidebar-toggle" (click)="toggleSidebar()" id="sidebar-toggle-btn">
+      <span class="toggle-icon">{{ sidebarOpen ? '◀' : '▶' }}</span>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section" *ngIf="currentUser?.role !== 'ADMIN'">
+      <span class="nav-section-label" *ngIf="sidebarOpen">MENU</span>
+      <a
+        *ngFor="let item of navItems"
+        [routerLink]="item.route"
+        class="nav-item"
+        [class.active]="isActive(item.route)"
+        (click)="closeMobileSidebar()"
+        [id]="'nav-' + item.label.toLowerCase()">
+        <span class="nav-icon">{{ item.icon }}</span>
+        <span class="nav-label" *ngIf="sidebarOpen">{{ item.label }}</span>
+      </a>
+    </div>
+
+    <div class="nav-section" *ngIf="currentUser?.role === 'ADMIN'">
+      <span class="nav-section-label" *ngIf="sidebarOpen">ADMIN</span>
+      <a
+        *ngFor="let item of adminItems"
+        [routerLink]="item.route"
+        class="nav-item"
+        [class.active]="isActive(item.route)"
+        (click)="closeMobileSidebar()"
+        [id]="'nav-' + item.label.toLowerCase().replace(' ', '-')">
+        <span class="nav-icon">{{ item.icon }}</span>
+        <span class="nav-label" *ngIf="sidebarOpen">{{ item.label }}</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer" *ngIf="currentUser">
+    <div class="user-info" *ngIf="sidebarOpen">
+      <div class="user-avatar">{{ currentUser.name.charAt(0).toUpperCase() }}</div>
+      <div class="user-details">
+        <span class="user-name">{{ currentUser.name }}</span>
+        <span class="user-role badge" [class.badge-primary]="currentUser.role === 'ADMIN'" [class.badge-success]="currentUser.role === 'USER'">{{ currentUser.role }}</span>
+      </div>
+    </div>
+    <button class="logout-btn" (click)="logout()" id="logout-btn">
+      <span>🚪</span>
+      <span *ngIf="sidebarOpen">Logout</span>
+    </button>
+  </div>
+</aside>
+
+<!-- Mobile Overlay -->
+<div class="mobile-overlay" *ngIf="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+<!-- Main Content Area -->
+<div class="main-wrapper" [class.sidebar-open]="sidebarOpen">
+  <!-- Top Navbar -->
+  <header class="navbar glass">
+    <button class="mobile-menu-btn" (click)="toggleMobileSidebar()" id="mobile-menu-btn">☰</button>
+    <div class="navbar-left">
+      <h2 class="navbar-greeting" *ngIf="currentUser">
+        Welcome back, <span class="highlight">{{ currentUser.name }}</span>
+      </h2>
+    </div>
+    <div class="navbar-right">
+      <div class="balance-chip" *ngIf="currentUser && currentUser.role !== 'ADMIN'">
+        <span class="balance-label">Balance</span>
+        <span class="balance-value">₹{{ currentUser.balance | number:'1.2-2' }}</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Router Outlet -->
+  <main class="content-area">
+    <router-outlet></router-outlet>
+  </main>
+</div>

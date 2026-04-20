@@ -1,0 +1,158 @@
+<div class="page-container">
+  <!-- Header -->
+  <div class="page-header">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Your financial overview at a glance</p>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <!-- Balance Card -->
+    <div class="stat-card balance-card">
+      <div class="stat-icon" style="background: var(--color-primary-glow);">💰</div>
+      <div class="stat-value" style="color: var(--color-primary-light);">
+        ₹{{ user?.balance | number:'1.2-2' }}
+      </div>
+      <div class="stat-label">Current Balance</div>
+    </div>
+
+    <!-- Total Sent -->
+    <div class="stat-card">
+      <div class="stat-icon" style="background: var(--color-danger-bg);">📤</div>
+      <div class="stat-value" style="color: var(--color-danger-light);">
+        ₹{{ totalSent | number:'1.2-2' }}
+      </div>
+      <div class="stat-label">Total Sent</div>
+    </div>
+
+    <!-- Total Received -->
+    <div class="stat-card">
+      <div class="stat-icon" style="background: var(--color-success-bg);">📥</div>
+      <div class="stat-value" style="color: var(--color-success-light);">
+        ₹{{ totalReceived | number:'1.2-2' }}
+      </div>
+      <div class="stat-label">Total Received</div>
+    </div>
+
+    <!-- Transaction Count -->
+    <div class="stat-card">
+      <div class="stat-icon" style="background: var(--color-warning-bg);">📊</div>
+      <div class="stat-value" style="color: var(--color-warning);">
+        {{ transactionCount }}
+      </div>
+      <div class="stat-label">Total Transactions</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <h2 class="section-title">Quick Actions</h2>
+    <div class="actions-row">
+      <button class="action-card" id="quick-deposit" (click)="openDepositModal()" style="border: none; cursor: pointer; text-align: center; width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <div class="action-icon" style="background: var(--color-success-bg); color: var(--color-success-light);">🏦</div>
+        <span class="action-label">Add Funds</span>
+      </button>
+      <a routerLink="/transfer" class="action-card" id="quick-transfer">
+        <div class="action-icon">💸</div>
+        <span class="action-label">Send Money</span>
+      </a>
+      <a routerLink="/history" class="action-card" id="quick-history">
+        <div class="action-icon">📜</div>
+        <span class="action-label">View History</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Analytics Chart -->
+  <div class="analytics-section" *ngIf="!loading && transactionCount > 0" style="margin-top: 2rem;">
+    <h2 class="section-title">Spending Analytics</h2>
+    <div class="chart-container card" style="position: relative; height: 300px; padding: 1.5rem;">
+      <canvas
+        baseChart
+        [data]="lineChartData"
+        [options]="lineChartOptions"
+        [legend]="lineChartLegend"
+        [type]="'line'">
+      </canvas>
+    </div>
+  </div>
+
+  <!-- Recent Transactions -->
+  <div class="recent-section">
+    <div class="section-header">
+      <h2 class="section-title">Recent Activity</h2>
+      <a routerLink="/history" class="view-all-link" id="view-all-history">View All →</a>
+    </div>
+
+    <div *ngIf="loading" class="loading-container">
+      <div class="spinner spinner-lg spinner-primary"></div>
+    </div>
+
+    <div *ngIf="!loading && recentTransactions.length === 0" class="empty-state">
+      <div class="empty-state-icon">📭</div>
+      <p>No transactions yet</p>
+      <a routerLink="/transfer" class="btn btn-primary btn-sm" style="margin-top: 12px;">Make your first transfer</a>
+    </div>
+
+    <div class="transactions-list" *ngIf="!loading && recentTransactions.length > 0">
+      <div
+        class="transaction-item"
+        *ngFor="let txn of recentTransactions"
+        [class.credit]="txn.type === 'CREDIT'"
+        [class.debit]="txn.type === 'DEBIT'">
+        <div class="txn-icon">
+          {{ txn.type === 'CREDIT' ? '📥' : '📤' }}
+        </div>
+        <div class="txn-details">
+          <span class="txn-name">
+            {{ txn.type === 'CREDIT' ? txn.senderName : txn.receiverName }}
+          </span>
+          <span class="txn-date">{{ formatDate(txn.timestamp) }}</span>
+        </div>
+        <div class="txn-amount" [class.amount-credit]="txn.type === 'CREDIT'" [class.amount-debit]="txn.type === 'DEBIT'">
+          {{ txn.type === 'CREDIT' ? '+' : '-' }}₹{{ txn.amount | number:'1.2-2' }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Deposit Modal Overlay -->
+<div class="modal-overlay" *ngIf="isDepositModalOpen" (click)="closeDepositModal()">
+  <div class="modal-content card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Add Funds to Wallet</h2>
+      <button class="close-btn" (click)="closeDepositModal()">×</button>
+    </div>
+    
+    <div class="modal-body">
+      <p class="modal-subtitle">Securely deposit money directly from your linked bank account.</p>
+      
+      <div class="form-group" style="margin-top: 1.5rem;">
+        <label for="depositAmount">Deposit Amount (₹)</label>
+        <input 
+          type="number" 
+          id="depositAmount" 
+          class="form-control" 
+          placeholder="e.g. 5000" 
+          [(ngModel)]="depositAmount"
+          min="1">
+      </div>
+
+      <div *ngIf="depositError" class="alert alert-danger" style="margin-top: 1rem;">
+        {{ depositError }}
+      </div>
+      <div *ngIf="depositSuccess" class="alert alert-success" style="margin-top: 1rem;">
+        {{ depositSuccess }}
+      </div>
+    </div>
+    
+    <div class="modal-footer" style="margin-top: 2rem; display: flex; gap: 1rem;">
+      <button class="btn btn-secondary" style="flex: 1;" (click)="closeDepositModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex: 2;" (click)="submitDeposit()" [disabled]="isDepositing || !!depositSuccess">
+        <span *ngIf="!isDepositing">Deposit Instantly</span>
+        <span *ngIf="isDepositing" class="spinner spinner-sm"></span>
+      </button>
+    </div>
+  </div>
+</div>

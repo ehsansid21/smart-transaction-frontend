@@ -1,0 +1,113 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title">Transaction History</h1>
+    <p class="page-subtitle">Complete record of all your transactions</p>
+  </div>
+
+  <!-- Filters -->
+  <div class="advanced-filters card" style="padding: 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+    <div class="form-group" style="flex: 2; margin: 0;">
+      <label for="searchQuery" style="font-size: 0.8rem; margin-bottom: 4px; display: block;">Search Name or Email</label>
+      <input type="text" id="searchQuery" class="form-control" [(ngModel)]="searchQuery" placeholder="e.g. John Doe">
+    </div>
+    <div class="form-group" style="flex: 1; margin: 0;">
+      <label for="startDate" style="font-size: 0.8rem; margin-bottom: 4px; display: block;">From</label>
+      <input type="date" id="startDate" class="form-control" [(ngModel)]="startDate">
+    </div>
+    <div class="form-group" style="flex: 1; margin: 0;">
+      <label for="endDate" style="font-size: 0.8rem; margin-bottom: 4px; display: block;">To</label>
+      <input type="date" id="endDate" class="form-control" [(ngModel)]="endDate">
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <button class="btn btn-primary" (click)="triggerAdvancedSearch()">Search</button>
+      <button class="btn btn-secondary" (click)="clearFilters()">Clear</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <button
+      class="filter-btn"
+      [class.active]="activeFilter === 'ALL'"
+      (click)="setFilter('ALL')"
+      id="filter-all">
+      All
+    </button>
+    <button
+      class="filter-btn"
+      [class.active]="activeFilter === 'CREDIT'"
+      (click)="setFilter('CREDIT')"
+      id="filter-credit">
+      📥 Received
+    </button>
+    <button
+      class="filter-btn"
+      [class.active]="activeFilter === 'DEBIT'"
+      (click)="setFilter('DEBIT')"
+      id="filter-debit">
+      📤 Sent
+    </button>
+    <div class="filter-count">
+      Total: {{ totalElements }} transaction{{ totalElements !== 1 ? 's' : '' }}
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner spinner-lg spinner-primary"></div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && filteredTransactions.length === 0" class="empty-state">
+    <div class="empty-state-icon">📭</div>
+    <p>No transactions found</p>
+  </div>
+
+  <!-- Transaction Table -->
+  <div class="table-container card" *ngIf="!loading && filteredTransactions.length > 0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Amount</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let txn of filteredTransactions" class="animate-fade-in">
+          <td>
+            <span
+              class="badge"
+              [class.badge-success]="txn.type === 'CREDIT'"
+              [class.badge-danger]="txn.type === 'DEBIT'">
+              {{ txn.type === 'CREDIT' ? '📥 Received' : '📤 Sent' }}
+            </span>
+          </td>
+          <td class="td-name">
+            {{ txn.type === 'CREDIT' ? txn.senderName : txn.receiverName }}
+          </td>
+          <td class="td-email">
+            {{ txn.type === 'CREDIT' ? txn.senderEmail : txn.receiverEmail }}
+          </td>
+          <td>
+            <span
+              class="amount-cell"
+              [class.amount-credit]="txn.type === 'CREDIT'"
+              [class.amount-debit]="txn.type === 'DEBIT'">
+              {{ txn.type === 'CREDIT' ? '+' : '-' }}₹{{ txn.amount | number:'1.2-2' }}
+            </span>
+          </td>
+          <td class="td-date">{{ formatDate(txn.timestamp) }}</td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <!-- Pagination Controls -->
+    <div class="pagination-controls" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-top: 1px solid var(--border-color);">
+      <button class="btn btn-secondary btn-sm" [disabled]="currentPage === 0" (click)="prevPage()">◀ Previous</button>
+      <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages === 0 ? 1 : totalPages }}</span>
+      <button class="btn btn-secondary btn-sm" [disabled]="currentPage >= totalPages - 1" (click)="nextPage()">Next ▶</button>
+    </div>
+  </div>
+</div>
