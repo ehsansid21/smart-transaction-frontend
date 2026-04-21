@@ -7,7 +7,7 @@ import { User } from '../models/types';
   providedIn: 'root'
 })
 export class UserService {
-  private readonly API = 'http://localhost:8080';
+  private readonly API = '/api';
 
   constructor(private http: HttpClient) {}
 

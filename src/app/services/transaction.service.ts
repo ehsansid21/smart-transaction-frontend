@@ -7,7 +7,7 @@ import { Transaction } from '../models/types';
   providedIn: 'root'
 })
 export class TransactionService {
-  private readonly API = 'http://localhost:8080';
+  private readonly API = '/api';
 
   constructor(private http: HttpClient) {}
 

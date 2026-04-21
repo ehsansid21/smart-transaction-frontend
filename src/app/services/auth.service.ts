@@ -8,7 +8,7 @@ import { User } from '../models/types';
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly API = 'http://localhost:8080';
+  private readonly API = '/api';
   private currentUserSubject = new BehaviorSubject<User | null>(null);
 
   currentUser$ = this.currentUserSubject.asObservable();

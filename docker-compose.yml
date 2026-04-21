@@ -1,0 +1,46 @@
+services:
+  frontend:
+    build: 
+      context: ./
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    networks:
+      - transman-network
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ../BackendDev/transmansys
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/transmansys
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=rootpassword
+    depends_on:
+      - db
+    networks:
+      - transman-network
+
+  db:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=transmansys
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - transman-network
+
+networks:
+  transman-network:
+    driver: bridge
+
+volumes:
+  mysql-data:

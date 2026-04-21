@@ -59,7 +59,8 @@
               "buildTarget": "transman-frontend:build:production"
             },
             "development": {
-              "buildTarget": "transman-frontend:build:development"
+              "buildTarget": "transman-frontend:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
