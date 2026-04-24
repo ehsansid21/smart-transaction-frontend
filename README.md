@@ -54,19 +54,32 @@ src/app/
 ## 🚀 Getting Started
 
 ### Prerequisites
-Make sure you have [Node.js](https://nodejs.org/) installed on your machine.
-You must also have the **Spring Boot Backend** running locally on port `8080`.
+*   [Docker Desktop](https://www.docker.com/products/docker-desktop) installed and running.
+*   **Backend Repository:** Ensure you have cloned the [TransactX Backend](https://github.com/ehsansid21/smart-transaction-system) in a sibling directory (as referenced in the `docker-compose.yml`).
 
-### 1. Install Dependencies
+### 1. The Easy Way (Docker Compose)
+The entire stack (Frontend + Backend + Database) can be launched with a single command from this directory:
+```bash
+docker-compose up --build
+```
+This will start the following services:
+*   **Frontend:** http://localhost (served via Nginx)
+*   **Backend:** http://localhost:8080
+*   **Database:** MySQL 8.0 on port 3306
+
+### 2. Manual Development Setup
+If you want to run the frontend separately for active development:
+
+**Install Dependencies:**
 ```bash
 npm install
 ```
 
-### 2. Start the Development Server
+**Start the Development Server:**
 ```bash
 ng serve
 ```
-Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Navigate to `http://localhost:4200/`. The application will proxy `/api` calls to `http://localhost:8080` automatically via `proxy.conf.json`.
 
 ---
 
