@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { UserService } from '../../services/user.service';
 import { TransactionService } from '../../services/transaction.service';
 import { ToastService } from '../../services/toast.service';
@@ -8,7 +9,7 @@ import { User, Transaction } from '../../models/types';
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.css'
 })
@@ -18,6 +19,12 @@ export class AdminComponent implements OnInit {
   loadingUsers = true;
   loadingTxns = true;
   activeTab: 'users' | 'transactions' = 'users';
+
+  // Modal properties for permanent delete verification
+  showPasskeyModal = false;
+  passkeyInput = '';
+  passkeyError = '';
+  userToDelete: User | null = null;
 
   constructor(
     private userService: UserService,
@@ -128,5 +135,43 @@ export class AdminComponent implements OnInit {
 
   get totalBalance(): number {
     return this.users.reduce((sum, u) => sum + u.balance, 0);
+  }
+
+  confirmPermanentDelete(user: User): void {
+    this.userToDelete = user;
+    this.showPasskeyModal = true;
+    this.passkeyInput = '';
+    this.passkeyError = '';
+  }
+
+  cancelPermanentDelete(): void {
+    this.showPasskeyModal = false;
+    this.userToDelete = null;
+    this.passkeyInput = '';
+    this.passkeyError = '';
+  }
+
+  verifyAndPermanentlyDelete(): void {
+    if (!this.userToDelete) return;
+    if (this.passkeyInput !== 'admin123') {
+      this.passkeyError = 'Invalid admin passkey. Please try again.';
+      return;
+    }
+
+    const userId = this.userToDelete.id;
+    const userName = this.userToDelete.name;
+
+    this.userService.permanentlyDeleteUser(userId, this.passkeyInput).subscribe({
+      next: () => {
+        this.toastService.success(`User ${userName} permanently deleted`);
+        this.users = this.users.filter(u => u.id !== userId);
+        this.showPasskeyModal = false;
+        this.userToDelete = null;
+      },
+      error: (err) => {
+        const msg = err.error?.message || err.error || err.message || 'Failed to permanently delete user';
+        this.passkeyError = msg;
+      }
+    });
   }
 }

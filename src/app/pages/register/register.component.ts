@@ -21,6 +21,13 @@ export class RegisterComponent {
   success = '';
   loading = false;
 
+  // Admin verification properties
+  showPasskeyModal = false;
+  passkeyInput = '';
+  passkeyError = '';
+  adminVerified = false;
+  passkey = '';
+
   constructor(
     private authService: AuthService,
     private router: Router
@@ -47,7 +54,7 @@ export class RegisterComponent {
 
     this.loading = true;
 
-    this.authService.register(this.name, this.email, this.password, this.role).subscribe({
+    this.authService.register(this.name, this.email, this.password, this.role, this.passkey).subscribe({
       next: (res) => {
         this.loading = false;
         this.success = 'Account created successfully! Redirecting to login...';
@@ -58,6 +65,43 @@ export class RegisterComponent {
         this.error = this.extractError(err, 'Registration failed. Please try again.');
       }
     });
+  }
+
+  onRoleChange(newRole: string): void {
+    if (newRole === 'ADMIN' && !this.adminVerified) {
+      this.showPasskeyModal = true;
+      this.passkeyInput = '';
+      this.passkeyError = '';
+      // Temporarily revert the select dropdown visually while verification is pending
+      setTimeout(() => {
+        this.role = 'USER';
+      });
+    } else {
+      if (newRole !== 'ADMIN') {
+        this.adminVerified = false;
+        this.passkey = '';
+      }
+      this.role = newRole;
+    }
+  }
+
+  verifyPasskey(): void {
+    if (this.passkeyInput === 'admin123') {
+      this.adminVerified = true;
+      this.role = 'ADMIN';
+      this.passkey = this.passkeyInput;
+      this.showPasskeyModal = false;
+      this.passkeyError = '';
+    } else {
+      this.passkeyError = 'Invalid admin passkey. Please try again.';
+    }
+  }
+
+  cancelPasskeyVerification(): void {
+    this.showPasskeyModal = false;
+    this.role = 'USER';
+    this.passkeyInput = '';
+    this.passkeyError = '';
   }
 
   private extractError(err: any, fallback: string): string {

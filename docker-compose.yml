@@ -21,6 +21,7 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/transmansys
       - SPRING_DATASOURCE_USERNAME=root
       - SPRING_DATASOURCE_PASSWORD=rootpassword
+      - TZ=Asia/Kolkata
     depends_on:
       - db
     networks:
@@ -33,6 +34,7 @@ services:
     environment:
       - MYSQL_ROOT_PASSWORD=rootpassword
       - MYSQL_DATABASE=transmansys
+      - TZ=Asia/Kolkata
     volumes:
       - mysql-data:/var/lib/mysql
     networks:

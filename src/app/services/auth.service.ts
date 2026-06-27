@@ -46,10 +46,10 @@ export class AuthService {
     );
   }
 
-  register(name: string, email: string, password: string, role: string = 'USER'): Observable<string> {
+  register(name: string, email: string, password: string, role: string = 'USER', passkey?: string): Observable<string> {
     return this.http.post(
       `${this.API}/auth/register`,
-      { name, email, password, role },
+      { name, email, password, role, passkey },
       { responseType: 'text' }
     );
   }

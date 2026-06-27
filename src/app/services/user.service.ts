@@ -30,4 +30,9 @@ export class UserService {
   activateUser(id: number): Observable<string> {
     return this.http.put(`${this.API}/users/${id}/activate`, {}, { responseType: 'text' });
   }
+
+  // DELETE /users/{id}/permanent — admin: permanently delete user
+  permanentlyDeleteUser(id: number, passkey: string): Observable<string> {
+    return this.http.delete(`${this.API}/users/${id}/permanent?passkey=${encodeURIComponent(passkey)}`, { responseType: 'text' });
+  }
 }
